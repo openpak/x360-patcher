@@ -20,11 +20,15 @@ static uint32_t stopping;
 static HANDLE log_file;
 static unsigned events;
 
+#ifndef OPENPAK_LOG_NAME
+#define OPENPAK_LOG_NAME "openpak-plugin.log"
+#endif
+
 static const char *const paths[] = {
-	"\\Device\\Harddisk0\\Partition1\\openpak-plugin.log",
-	"\\Device\\Mass0\\openpak-plugin.log",
-	"\\Device\\Mass1\\openpak-plugin.log",
-	"\\Device\\Mass2\\openpak-plugin.log",
+	"\\Device\\Harddisk0\\Partition1\\" OPENPAK_LOG_NAME,
+	"\\Device\\Mass0\\" OPENPAK_LOG_NAME,
+	"\\Device\\Mass1\\" OPENPAK_LOG_NAME,
+	"\\Device\\Mass2\\" OPENPAK_LOG_NAME,
 };
 
 static uint32_t length(const char *s)

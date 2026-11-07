@@ -44,3 +44,15 @@ Disable the added slot or restore the preserved `launch.ini`, then fully reboot.
 If startup fails, use the previously established recovery route to edit the
 configuration without loading this module. No NAND or firmware restoration is
 part of this prototype. Dynamic unload is not the recovery mechanism.
+
+## Missing-log diagnostic
+
+`make probe` builds `build/openpak-loader.xex`, a standalone diagnostic title.
+Install it as `Applications/OpenPakLoader/default.xex` and launch through XeXMenu.
+It records whether DashLaunch and OpenPak are loaded, then, if OpenPak is absent,
+attempts to load `\Device\Mass0\OpenPak\openpak.xex` as a system DLL from a system
+thread. The log is `openpak-loader.log` at the HDD root (USB fallback).
+It returns to the dashboard after recording the result; reopen XeXMenu for FTP.
+If the loader itself hangs, restart and retrieve the partial log. This probe uses
+the same kernel-only file logger, so absence of both logs also leaves logger/ABI
+failure as a possibility. Do not put this diagnostic title in a plugin slot.

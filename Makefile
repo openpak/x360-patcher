@@ -37,3 +37,28 @@ check: | $(BUILD)/tmp
 	$(PYTHON) -m unittest discover -s tests -v
 
 -include $(BUILD)/plugin.d
+
+# Explicitly launched diagnostic title; never a DashLaunch plugin slot.
+PROBE_IMPORTS := $(shell $(PYTHON) $(SDK)/tools/gen_imports.py --list probe-imports.txt)
+PROBE_OBJECTS := $(BUILD)/probe.o $(PROBE_IMPORTS:%=$(BUILD)/probe-imports/%.o)
+.PHONY: probe
+probe: $(BUILD)/openpak-loader.xex
+$(PROBE_OBJECTS): | $(BUILD)/tmp
+
+$(BUILD)/probe.o: src/probe.c src/plugin.c
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD)/probe-imports.stamp: probe-imports.txt $(SDK)/tools/gen_imports.py
+	$(PYTHON) $(SDK)/tools/gen_imports.py $< $(BUILD)/probe-imports
+	@touch $@
+
+$(BUILD)/probe-imports/%.o: $(BUILD)/probe-imports.stamp
+	$(CC) -mcpu=cell -Wa,-mregnames -c $(BUILD)/probe-imports/$*.S -o $@
+
+$(BUILD)/openpak-loader.elf: $(PROBE_OBJECTS) src/probe.ld
+	$(CC) -nostdlib -static -Wl,-T,src/probe.ld,-Map,$(BUILD)/openpak-loader.map -o $@ $(PROBE_OBJECTS)
+
+$(BUILD)/openpak-loader.xex: $(BUILD)/openpak-loader.elf $(SDK)/tools/elf2xex.py
+	$(PYTHON) $(SDK)/tools/elf2xex.py $< $@ --stack-size 65536
+
+-include $(BUILD)/probe.d
