@@ -7,8 +7,12 @@ It records initialization, kernel version and observed title changes to a local 
 It does not implement OpenPak sign-in. Resident loading and title transitions on a
 Corona remain hardware acceptance gates.
 
-Build with the patched x360-sdk compiler using `make`; run host checks with
-`make check`. See [deployment and recovery](docs/deploy.md) before console testing.
+Build with the patched x360-sdk compiler using `make` (plugin) and `make setup`
+(headless setup title); run host checks with `make check`. Assemble a pinned,
+medium-specific tree with `tools/pack.py` (HDD bundles can include the setup
+title); `doctor` inspects a deployed tree. See
+[deployment and recovery](docs/deploy.md) before console testing. The setup title
+is a scaffold: one-shot consent/install/status/disable, no UI or enrollment yet.
 
 | | |
 | --- | --- |
@@ -20,6 +24,8 @@ Build with the patched x360-sdk compiler using `make`; run host checks with
 
 - [Protocol](docs/protocol.md)
 - [Deploy](docs/deploy.md)
+- [Setup scaffold](docs/setup.md)
+- [Console change set](docs/change-set.md)
 
 ## Licence
 

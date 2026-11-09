@@ -8,7 +8,7 @@ IMPORTS := $(shell $(PYTHON) $(SDK)/tools/gen_imports.py --list imports.txt)
 OBJECTS := $(BUILD)/plugin.o $(IMPORTS:%=$(BUILD)/imports/%.o)
 CFLAGS := -mcpu=cell -std=gnu17 -O2 -g -Wall -Wextra -Werror -ffreestanding -fno-builtin -fno-pic -I$(SDK)/include -MMD -MP
 
-.PHONY: all check
+.PHONY: all check setup
 all: $(BUILD)/openpak.xex
 
 $(BUILD)/tmp:
@@ -62,3 +62,33 @@ $(BUILD)/openpak-loader.xex: $(BUILD)/openpak-loader.elf $(SDK)/tools/elf2xex.py
 	$(PYTHON) $(SDK)/tools/elf2xex.py $< $@ --stack-size 65536
 
 -include $(BUILD)/probe.d
+
+# Standalone setup title; edits launch.ini after the user sets action=install.
+SETUP_IMPORTS := $(shell $(PYTHON) $(SDK)/tools/gen_imports.py --list setup-imports.txt)
+SETUP_OBJECTS := $(BUILD)/setup.o $(BUILD)/setup_run.o $(BUILD)/setup_core.o $(SETUP_IMPORTS:%=$(BUILD)/setup-imports/%.o)
+setup: $(BUILD)/openpak-setup.xex
+$(SETUP_OBJECTS): | $(BUILD)/tmp
+
+$(BUILD)/setup.o: src/setup.c src/setup_run.h
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD)/setup_run.o: src/setup_run.c src/setup_run.h src/setup_core.h
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD)/setup_core.o: src/setup_core.c src/setup_core.h
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD)/setup-imports.stamp: setup-imports.txt $(SDK)/tools/gen_imports.py
+	$(PYTHON) $(SDK)/tools/gen_imports.py $< $(BUILD)/setup-imports
+	@touch $@
+
+$(BUILD)/setup-imports/%.o: $(BUILD)/setup-imports.stamp
+	$(CC) -mcpu=cell -Wa,-mregnames -c $(BUILD)/setup-imports/$*.S -o $@
+
+$(BUILD)/openpak-setup.elf: $(SETUP_OBJECTS) src/setup.ld
+	$(CC) -nostdlib -static -Wl,-T,src/setup.ld,-Map,$(BUILD)/openpak-setup.map -o $@ $(SETUP_OBJECTS)
+
+$(BUILD)/openpak-setup.xex: $(BUILD)/openpak-setup.elf $(SDK)/tools/elf2xex.py
+	$(PYTHON) $(SDK)/tools/elf2xex.py $< $@ --stack-size 65536
+
+-include $(BUILD)/setup.d

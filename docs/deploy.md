@@ -7,13 +7,71 @@ x360-sdk. A stock PowerPC compiler does not implement the required kernel-call A
 
 ```sh
 make TOOLCHAIN=/absolute/path/to/bin/powerpc-xsdk-elf-
+make setup
 make check
 ```
 
 The default SDK checkout is `../../tools/x360-sdk`; override `SDK` if needed.
 That checkout must include `elf2xex.py --dll --image-base` support. Output is
-`build/openpak.xex`, with its ELF and linker map alongside it. No proprietary SDK
-or runtime is linked. Host tests exercise mocks, not console execution.
+`build/openpak.xex` (plugin) and `build/openpak-setup.xex` (standalone setup
+title), with their ELFs and linker maps alongside them. No proprietary SDK or
+runtime is linked. Host tests exercise mocks, not console execution.
+
+## Bundles
+
+`tools/pack.py` assembles a medium-specific tree from a reviewed source directory,
+verifies pinned hashes, reserves one free `[Plugins]` slot and writes
+`openpak-bundle.json`. It never downloads or extracts upstream archives and refuses
+credential paths, symlinks and path traversal.
+
+```sh
+python3 tools/pack.py pin --source /reviewed/abadavatar --layout layout.json --out pins.json
+python3 tools/pack.py plan --source /reviewed/abadavatar --pins pins.json \
+  --module build/openpak.xex --launch-ini /path/to/active/launch.ini --medium hdd
+python3 tools/pack.py build --source /reviewed/abadavatar --pins pins.json \
+  --module build/openpak.xex --launch-ini /path/to/active/launch.ini \
+  --setup-xex build/openpak-setup.xex --out /media/hdd --medium hdd
+python3 tools/pack.py verify --root /media/hdd --pins pins.json --medium hdd
+python3 tools/pack.py doctor --root /media/hdd --pins pins.json --medium hdd
+```
+
+`plan` prints the module hash, the chosen plugin slot and the exact `launch.ini`
+diff without writing anything; add `--verbose` to list every pinned static file.
+The deploy reference for what is and is not written is
+[the console change set](change-set.md).
+
+`--setup-xex` is HDD-only: it adds `Applications/OpenPakSetup/default.xex` and a
+safe first-run `OpenPak/setup.ini`. A USB bundle is built without the setup title.
+`doctor` inspects a deployed tree and accepts the user state a first run writes to
+`setup.ini`, while still checking the module, plugin slot, setup XEX and pinned
+files; it reports missing backups and logs as warnings.
+
+The layout lists `source` and `dest` pairs for the static reviewed files; the
+packager adds `OpenPak/openpak.xex` and an edited `launch.ini`. The input
+`launch.ini` is copied verbatim except for the reserved slot, so pass the active
+console config when preparing a real install. A bundle built from a template is a
+preview: do not copy its `launch.ini` over the live one; either rebuild with the
+live config or copy only `OpenPak/openpak.xex` and make the single slot edit in
+place. `--force` allows a non-empty output directory. A bundle manifest records the
+module, the plugin slot and every copied hash. Do not include
+`OpenPak/credentials/` or key stores; the packager rejects those paths.
+
+`tools/pins/current-hdd.pins.json` pins the working HDD set (ABadAvatar payload,
+XeXMenu tree and the XeXMenu LIVE package); `tools/pins/current-hdd.layout.json`
+regenerates it. Aurora and the profile are not part of that set.
+
+### Setup scaffold
+
+`make setup` builds `build/openpak-setup.xex`, a standalone title that edits one
+`[Plugins]` slot after the user sets `action=install` in
+`Hdd:\OpenPak\setup.ini`. A HDD bundle built with `--setup-xex` installs the title
+and a safe first-run state file under `Applications/OpenPakSetup/` and
+`OpenPak/setup.ini`; `doctor` tolerates later edits to that file. The title writes
+`launch.ini.openpak-original` before the first
+edit, refuses to overwrite a non-empty slot, logs the result to
+`openpak-setup.log`, and resets the action to `status`. It never runs as a plugin.
+The scaffold has no UI, enrollment, network access or reboot API yet; see
+[setup.md](setup.md) for the state file, install steps and recovery.
 
 ## Hardware acceptance (not yet verified)
 
