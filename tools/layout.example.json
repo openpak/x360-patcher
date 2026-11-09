@@ -1,0 +1,42 @@
+{
+  "name": "abadavatar-v1.3-xeunshackle-1.03",
+  "notes": "Example only. Add every reviewed static file, including the full XeXMenu tree, recovery tools and upstream licences. launch.ini and OpenPak/openpak.xex are added by build.",
+  "files": [
+    {
+      "source": "BadUpdatePayload/BadUpdateExploit-4thStage.bin",
+      "dest": "BadUpdatePayload/BadUpdateExploit-4thStage.bin"
+    },
+    {
+      "source": "BadUpdatePayload/BadUpdateExploit-Avatar-2ndStage.bin",
+      "dest": "BadUpdatePayload/BadUpdateExploit-Avatar-2ndStage.bin"
+    },
+    {
+      "source": "BadUpdatePayload/BadUpdateExploit-Avatar-3rdStage.bin",
+      "dest": "BadUpdatePayload/BadUpdateExploit-Avatar-3rdStage.bin"
+    },
+    {
+      "source": "BadUpdatePayload/BadUpdateExploit-Avatar-Data.bin",
+      "dest": "BadUpdatePayload/BadUpdateExploit-Avatar-Data.bin"
+    },
+    {
+      "source": "BadUpdatePayload/BadStorage.xex.dll",
+      "dest": "BadUpdatePayload/BadStorage.xex.dll"
+    },
+    {
+      "source": "BadUpdatePayload/default.xex",
+      "dest": "BadUpdatePayload/default.xex"
+    },
+    {
+      "source": "BadUpdatePayload/GamerProfile.xex",
+      "dest": "BadUpdatePayload/GamerProfile.xex"
+    },
+    {
+      "source": "BadUpdatePayload/update_data.bin",
+      "dest": "BadUpdatePayload/update_data.bin"
+    },
+    {
+      "source": "BadUpdatePayload/xke_update.bin",
+      "dest": "BadUpdatePayload/xke_update.bin"
+    }
+  ]
+}

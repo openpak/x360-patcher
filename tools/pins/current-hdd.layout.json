@@ -1,0 +1,623 @@
+{
+  "name": "current-hdd-abadavatar-v1.3-xeunshackle-1.03",
+  "notes": "Current working HDD layout: ABadAvatar v1.3 payload, full XeXMenu tree and the XeXMenu LIVE content package. launch.ini and OpenPak/openpak.xex are added by build.",
+  "source": "local-notes",
+  "files": [
+    {
+      "source": "BadUpdatePayload/BadStorage.xex.dll",
+      "dest": "BadUpdatePayload/BadStorage.xex.dll"
+    },
+    {
+      "source": "BadUpdatePayload/BadUpdateExploit-4thStage.bin",
+      "dest": "BadUpdatePayload/BadUpdateExploit-4thStage.bin"
+    },
+    {
+      "source": "BadUpdatePayload/BadUpdateExploit-Avatar-2ndStage.bin",
+      "dest": "BadUpdatePayload/BadUpdateExploit-Avatar-2ndStage.bin"
+    },
+    {
+      "source": "BadUpdatePayload/BadUpdateExploit-Avatar-3rdStage.bin",
+      "dest": "BadUpdatePayload/BadUpdateExploit-Avatar-3rdStage.bin"
+    },
+    {
+      "source": "BadUpdatePayload/BadUpdateExploit-Avatar-Data.bin",
+      "dest": "BadUpdatePayload/BadUpdateExploit-Avatar-Data.bin"
+    },
+    {
+      "source": "BadUpdatePayload/GamerProfile.xex",
+      "dest": "BadUpdatePayload/GamerProfile.xex"
+    },
+    {
+      "source": "BadUpdatePayload/default.xex",
+      "dest": "BadUpdatePayload/default.xex"
+    },
+    {
+      "source": "BadUpdatePayload/update_data.bin",
+      "dest": "BadUpdatePayload/update_data.bin"
+    },
+    {
+      "source": "BadUpdatePayload/xke_update.bin",
+      "dest": "BadUpdatePayload/xke_update.bin"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/Effects/SimpleShaders.fxobj",
+      "dest": "Applications/XeXMenu/Media/Effects/SimpleShaders.fxobj"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/Fonts/Arial_12.xpr",
+      "dest": "Applications/XeXMenu/Media/Fonts/Arial_12.xpr"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/Help.xpr",
+      "dest": "Applications/XeXMenu/Media/Help.xpr"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/XContentThumbnail.png",
+      "dest": "Applications/XeXMenu/Media/XContentThumbnail.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/Classic/file.bmp",
+      "dest": "Applications/XeXMenu/Media/skins/Classic/file.bmp"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/Classic/folder.bmp",
+      "dest": "Applications/XeXMenu/Media/skins/Classic/folder.bmp"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/Classic/preview_box.png",
+      "dest": "Applications/XeXMenu/Media/skins/Classic/preview_box.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/Classic/scene.xui",
+      "dest": "Applications/XeXMenu/Media/skins/Classic/scene.xui"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/Classic/scene.xur",
+      "dest": "Applications/XeXMenu/Media/skins/Classic/scene.xur"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/Classic/skin.xui",
+      "dest": "Applications/XeXMenu/Media/skins/Classic/skin.xui"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/Classic/skin.xur",
+      "dest": "Applications/XeXMenu/Media/skins/Classic/skin.xur"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/Classic/wallpaper.png",
+      "dest": "Applications/XeXMenu/Media/skins/Classic/wallpaper.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/Classic/xex.bmp",
+      "dest": "Applications/XeXMenu/Media/skins/Classic/xex.bmp"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/HoaxHD/file.bmp",
+      "dest": "Applications/XeXMenu/Media/skins/HoaxHD/file.bmp"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/HoaxHD/folder.bmp",
+      "dest": "Applications/XeXMenu/Media/skins/HoaxHD/folder.bmp"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/HoaxHD/preview_box.png",
+      "dest": "Applications/XeXMenu/Media/skins/HoaxHD/preview_box.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/HoaxHD/scene.xui",
+      "dest": "Applications/XeXMenu/Media/skins/HoaxHD/scene.xui"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/HoaxHD/scene.xur",
+      "dest": "Applications/XeXMenu/Media/skins/HoaxHD/scene.xur"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/HoaxHD/sceneworker.xui",
+      "dest": "Applications/XeXMenu/Media/skins/HoaxHD/sceneworker.xui"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/HoaxHD/skin.xui",
+      "dest": "Applications/XeXMenu/Media/skins/HoaxHD/skin.xui"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/HoaxHD/skin.xur",
+      "dest": "Applications/XeXMenu/Media/skins/HoaxHD/skin.xur"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/HoaxHD/skinworker.xui",
+      "dest": "Applications/XeXMenu/Media/skins/HoaxHD/skinworker.xui"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/HoaxHD/wallpaper.png",
+      "dest": "Applications/XeXMenu/Media/skins/HoaxHD/wallpaper.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/HoaxHD/xex.bmp",
+      "dest": "Applications/XeXMenu/Media/skins/HoaxHD/xex.bmp"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 001.png",
+      "dest": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 001.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 002.png",
+      "dest": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 002.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 003.png",
+      "dest": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 003.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 004.png",
+      "dest": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 004.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 005.png",
+      "dest": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 005.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 006.png",
+      "dest": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 006.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 007.png",
+      "dest": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 007.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 008.png",
+      "dest": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 008.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 009.png",
+      "dest": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 009.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 010.png",
+      "dest": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 010.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 011.png",
+      "dest": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 011.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 0121.png",
+      "dest": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 0121.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 013.png",
+      "dest": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 013.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 014.png",
+      "dest": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 014.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 015.png",
+      "dest": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 015.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 016.png",
+      "dest": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 016.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 017.png",
+      "dest": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 017.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 018.png",
+      "dest": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 018.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 019.png",
+      "dest": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 019.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 020.png",
+      "dest": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 020.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 021.png",
+      "dest": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 021.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 022.png",
+      "dest": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 022.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 023.png",
+      "dest": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 023.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 024.png",
+      "dest": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 024.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 025.png",
+      "dest": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 025.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 026.png",
+      "dest": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 026.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 027.png",
+      "dest": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 027.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 028.png",
+      "dest": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 028.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 029.png",
+      "dest": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 029.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 030.png",
+      "dest": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 030.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 031.png",
+      "dest": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 031.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 032.png",
+      "dest": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 032.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 033.png",
+      "dest": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 033.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 034.png",
+      "dest": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 034.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 035.png",
+      "dest": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 035.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 036.png",
+      "dest": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 036.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 037.png",
+      "dest": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 037.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 038.png",
+      "dest": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 038.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 039.png",
+      "dest": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 039.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 040.png",
+      "dest": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 040.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 041.png",
+      "dest": "Applications/XeXMenu/Media/skins/KPKevHD/Icons/Xbox360 041.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/KPKevHD/Textures/texture1.jpg",
+      "dest": "Applications/XeXMenu/Media/skins/KPKevHD/Textures/texture1.jpg"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/KPKevHD/Textures/texture1.png",
+      "dest": "Applications/XeXMenu/Media/skins/KPKevHD/Textures/texture1.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/KPKevHD/Textures/texture2.jpg",
+      "dest": "Applications/XeXMenu/Media/skins/KPKevHD/Textures/texture2.jpg"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/KPKevHD/file.bmp",
+      "dest": "Applications/XeXMenu/Media/skins/KPKevHD/file.bmp"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/KPKevHD/folder.bmp",
+      "dest": "Applications/XeXMenu/Media/skins/KPKevHD/folder.bmp"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/KPKevHD/preview_box.png",
+      "dest": "Applications/XeXMenu/Media/skins/KPKevHD/preview_box.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/KPKevHD/scene.xui",
+      "dest": "Applications/XeXMenu/Media/skins/KPKevHD/scene.xui"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/KPKevHD/scene.xur",
+      "dest": "Applications/XeXMenu/Media/skins/KPKevHD/scene.xur"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/KPKevHD/sceneworker.xui",
+      "dest": "Applications/XeXMenu/Media/skins/KPKevHD/sceneworker.xui"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/KPKevHD/skin.xui",
+      "dest": "Applications/XeXMenu/Media/skins/KPKevHD/skin.xui"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/KPKevHD/skin.xur",
+      "dest": "Applications/XeXMenu/Media/skins/KPKevHD/skin.xur"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/KPKevHD/skinworker.xui",
+      "dest": "Applications/XeXMenu/Media/skins/KPKevHD/skinworker.xui"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/KPKevHD/wallpaper.png",
+      "dest": "Applications/XeXMenu/Media/skins/KPKevHD/wallpaper.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/KPKevHD/xex.bmp",
+      "dest": "Applications/XeXMenu/Media/skins/KPKevHD/xex.bmp"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/RetroNintendo/cursor.png",
+      "dest": "Applications/XeXMenu/Media/skins/RetroNintendo/cursor.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/RetroNintendo/file.bmp",
+      "dest": "Applications/XeXMenu/Media/skins/RetroNintendo/file.bmp"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/RetroNintendo/folder.bmp",
+      "dest": "Applications/XeXMenu/Media/skins/RetroNintendo/folder.bmp"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/RetroNintendo/scene.xur",
+      "dest": "Applications/XeXMenu/Media/skins/RetroNintendo/scene.xur"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/RetroNintendo/sceneworker.xui",
+      "dest": "Applications/XeXMenu/Media/skins/RetroNintendo/sceneworker.xui"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/RetroNintendo/skin.xur",
+      "dest": "Applications/XeXMenu/Media/skins/RetroNintendo/skin.xur"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/RetroNintendo/skinworker.xui",
+      "dest": "Applications/XeXMenu/Media/skins/RetroNintendo/skinworker.xui"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/RetroNintendo/wallpaper.png",
+      "dest": "Applications/XeXMenu/Media/skins/RetroNintendo/wallpaper.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/RetroNintendo/xex.bmp",
+      "dest": "Applications/XeXMenu/Media/skins/RetroNintendo/xex.bmp"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 001.png",
+      "dest": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 001.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 002.png",
+      "dest": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 002.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 003.png",
+      "dest": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 003.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 004.png",
+      "dest": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 004.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 005.png",
+      "dest": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 005.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 006.png",
+      "dest": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 006.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 007.png",
+      "dest": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 007.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 008.png",
+      "dest": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 008.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 009.png",
+      "dest": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 009.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 010.png",
+      "dest": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 010.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 011.png",
+      "dest": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 011.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 0121.png",
+      "dest": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 0121.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 013.png",
+      "dest": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 013.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 014.png",
+      "dest": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 014.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 015.png",
+      "dest": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 015.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 016.png",
+      "dest": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 016.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 017.png",
+      "dest": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 017.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 018.png",
+      "dest": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 018.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 019.png",
+      "dest": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 019.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 020.png",
+      "dest": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 020.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 021.png",
+      "dest": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 021.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 022.png",
+      "dest": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 022.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 023.png",
+      "dest": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 023.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 024.png",
+      "dest": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 024.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 025.png",
+      "dest": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 025.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 026.png",
+      "dest": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 026.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 027.png",
+      "dest": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 027.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 028.png",
+      "dest": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 028.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 029.png",
+      "dest": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 029.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 030.png",
+      "dest": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 030.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 031.png",
+      "dest": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 031.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 032.png",
+      "dest": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 032.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 033.png",
+      "dest": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 033.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 034.png",
+      "dest": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 034.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 035.png",
+      "dest": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 035.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 036.png",
+      "dest": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 036.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 037.png",
+      "dest": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 037.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 038.png",
+      "dest": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 038.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 039.png",
+      "dest": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 039.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 040.png",
+      "dest": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 040.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 041.png",
+      "dest": "Applications/XeXMenu/Media/skins/XEXBMC/Icons/Xbox360 041.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/XEXBMC/file.bmp",
+      "dest": "Applications/XeXMenu/Media/skins/XEXBMC/file.bmp"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/XEXBMC/folder.bmp",
+      "dest": "Applications/XeXMenu/Media/skins/XEXBMC/folder.bmp"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/XEXBMC/preview_box.png",
+      "dest": "Applications/XeXMenu/Media/skins/XEXBMC/preview_box.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/XEXBMC/scene.xui",
+      "dest": "Applications/XeXMenu/Media/skins/XEXBMC/scene.xui"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/XEXBMC/scene.xur",
+      "dest": "Applications/XeXMenu/Media/skins/XEXBMC/scene.xur"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/XEXBMC/sceneworker.xui",
+      "dest": "Applications/XeXMenu/Media/skins/XEXBMC/sceneworker.xui"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/XEXBMC/skin.xui",
+      "dest": "Applications/XeXMenu/Media/skins/XEXBMC/skin.xui"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/XEXBMC/skin.xur",
+      "dest": "Applications/XeXMenu/Media/skins/XEXBMC/skin.xur"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/XEXBMC/wallpaper.png",
+      "dest": "Applications/XeXMenu/Media/skins/XEXBMC/wallpaper.png"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/skins/XEXBMC/xex.bmp",
+      "dest": "Applications/XeXMenu/Media/skins/XEXBMC/xex.bmp"
+    },
+    {
+      "source": "Applications/XeXMenu/Media/xarialuni.ttf",
+      "dest": "Applications/XeXMenu/Media/xarialuni.ttf"
+    },
+    {
+      "source": "Applications/XeXMenu/README.txt",
+      "dest": "Applications/XeXMenu/README.txt"
+    },
+    {
+      "source": "Applications/XeXMenu/config.txt",
+      "dest": "Applications/XeXMenu/config.txt"
+    },
+    {
+      "source": "Applications/XeXMenu/default.xex",
+      "dest": "Applications/XeXMenu/default.xex"
+    },
+    {
+      "source": "Applications/XeXMenu/ftpd.conf",
+      "dest": "Applications/XeXMenu/ftpd.conf"
+    },
+    {
+      "source": "Content/0000000000000000/C0DE9999/00080000/C0DE99990F586558",
+      "dest": "Content/0000000000000000/C0DE9999/00080000/C0DE99990F586558"
+    }
+  ]
+}
