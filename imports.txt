@@ -9,3 +9,5 @@ xboxkrnl.exe 0x0FD NtWaitForSingleObjectEx
 xboxkrnl.exe 0x0FF NtWriteFile
 xboxkrnl.exe 0x158 XboxKrnlVersion variable
 xam.xex 0x1CF XamGetCurrentTitleId
+xboxkrnl.exe 0x066 KeGetCurrentProcessType
+xboxkrnl.exe 0x0EE NtQueryVirtualMemory

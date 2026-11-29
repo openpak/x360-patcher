@@ -1,0 +1,305 @@
+{
+ "firmware_version": "2.0.17559.0",
+ "note": "XEX header ranges only, read from a local 17559 system update; no firmware bytes.",
+ "firmware": [
+  {
+   "name": "$flash_bootanim.xex",
+   "base": "0x98000000",
+   "size": "0x0009C000",
+   "flags": "0x00000009"
+  },
+  {
+   "name": "$flash_createprofile.xex",
+   "base": "0x90100000",
+   "size": "0x0001C000",
+   "flags": "0x00000008"
+  },
+  {
+   "name": "$flash_dash.xex",
+   "base": "0x92000000",
+   "size": "0x01028000",
+   "flags": "0x00000001"
+  },
+  {
+   "name": "$flash_deviceselector.xex",
+   "base": "0x916D0000",
+   "size": "0x00017000",
+   "flags": "0x00000008"
+  },
+  {
+   "name": "$flash_gamerprofile.xex",
+   "base": "0x90100000",
+   "size": "0x0004E000",
+   "flags": "0x00000008"
+  },
+  {
+   "name": "$flash_hud.xex",
+   "base": "0x913E0000",
+   "size": "0x00049000",
+   "flags": "0x00000008"
+  },
+  {
+   "name": "$flash_huduiskin.xex",
+   "base": "0x90F90000",
+   "size": "0x00039000",
+   "flags": "0x00000008"
+  },
+  {
+   "name": "$flash_mfgbootlauncher.xex",
+   "base": "0x9FEA0000",
+   "size": "0x00013000",
+   "flags": "0x00000001"
+  },
+  {
+   "name": "$flash_minimediaplayer.xex",
+   "base": "0x90100000",
+   "size": "0x0001F000",
+   "flags": "0x00000008"
+  },
+  {
+   "name": "$flash_oddupd1.xex",
+   "base": "0x98400000",
+   "size": "0x00040000",
+   "flags": "0x00000009"
+  },
+  {
+   "name": "$flash_oddupd2.xex",
+   "base": "0x98400000",
+   "size": "0x00040000",
+   "flags": "0x00000009"
+  },
+  {
+   "name": "$flash_oddupd3.xex",
+   "base": "0x98400000",
+   "size": "0x00040000",
+   "flags": "0x00000009"
+  },
+  {
+   "name": "$flash_signin.xex",
+   "base": "0x90100000",
+   "size": "0x00043000",
+   "flags": "0x00000008"
+  },
+  {
+   "name": "$flash_systemupdate.xex",
+   "base": "0x92000000",
+   "size": "0x0009D000",
+   "flags": "0x00000001"
+  },
+  {
+   "name": "$flash_systemupdate2pre.xex",
+   "base": "0x98200000",
+   "size": "0x0009C000",
+   "flags": "0x00000009"
+  },
+  {
+   "name": "$flash_updater.xex",
+   "base": "0x90100000",
+   "size": "0x00012000",
+   "flags": "0x00000008"
+  },
+  {
+   "name": "$flash_vk.xex",
+   "base": "0x917D0000",
+   "size": "0x0001C000",
+   "flags": "0x00000008"
+  },
+  {
+   "name": "$flash_xam.xex",
+   "base": "0x815F0000",
+   "size": "0x00610000",
+   "flags": "0x0000000A"
+  },
+  {
+   "name": "$flash_ximecore.xex",
+   "base": "0x91680000",
+   "size": "0x0002D000",
+   "flags": "0x00000008"
+  },
+  {
+   "name": "$install_extender.xex",
+   "base": "0x9F100000",
+   "size": "0x00056000",
+   "flags": "0x00000009"
+  },
+  {
+   "name": "AvatarEditor.xex",
+   "base": "0x92000000",
+   "size": "0x03434000",
+   "flags": "0x00000001"
+  },
+  {
+   "name": "BiometricSetup.xex",
+   "base": "0x92000000",
+   "size": "0x005A6000",
+   "flags": "0x00000001"
+  },
+  {
+   "name": "Dash.Search.xex",
+   "base": "0x9AD00000",
+   "size": "0x000B1000",
+   "flags": "0x00000009"
+  },
+  {
+   "name": "Guide.AccountRecovery.xex",
+   "base": "0x90100000",
+   "size": "0x000E7000",
+   "flags": "0x00000008"
+  },
+  {
+   "name": "Guide.AvatarMiniCreator.xex",
+   "base": "0x90100000",
+   "size": "0x00074000",
+   "flags": "0x00000008"
+  },
+  {
+   "name": "Guide.CSVTrans.xex",
+   "base": "0x90100000",
+   "size": "0x00012000",
+   "flags": "0x00000008"
+  },
+  {
+   "name": "Guide.Fitness.xex",
+   "base": "0x90100000",
+   "size": "0x0002F000",
+   "flags": "0x00000008"
+  },
+  {
+   "name": "Guide.NuiTroubleshooter.xex",
+   "base": "0x90100000",
+   "size": "0x000AD000",
+   "flags": "0x00000008"
+  },
+  {
+   "name": "Guide.TFA.xex",
+   "base": "0x90100000",
+   "size": "0x000AE000",
+   "flags": "0x00000008"
+  },
+  {
+   "name": "PlayReady.xex",
+   "base": "0x9B5F0000",
+   "size": "0x00327000",
+   "flags": "0x00000009"
+  },
+  {
+   "name": "Title.Zune.xex",
+   "base": "0x92000000",
+   "size": "0x0155A000",
+   "flags": "0x00000001"
+  },
+  {
+   "name": "Xam.Community.xex",
+   "base": "0x91240000",
+   "size": "0x0004F000",
+   "flags": "0x00000008"
+  },
+  {
+   "name": "Xam.WordRegister.xex",
+   "base": "0x90100000",
+   "size": "0x0000B000",
+   "flags": "0x00000008"
+  },
+  {
+   "name": "XimeDic.xex",
+   "base": "0x81530000",
+   "size": "0x000A0000",
+   "flags": "0x00000008"
+  },
+  {
+   "name": "XimeDicCh.xex",
+   "base": "0x81480000",
+   "size": "0x00030000",
+   "flags": "0x00000008"
+  },
+  {
+   "name": "XimeDic_CHS.xex",
+   "base": "0x815E0000",
+   "size": "0x00010000",
+   "flags": "0x00000008"
+  },
+  {
+   "name": "Xna_TitleLauncher.xex",
+   "base": "0x92000000",
+   "size": "0x0012D000",
+   "flags": "0x00000001"
+  },
+  {
+   "name": "dash.ClosedCaptionDll.xex",
+   "base": "0x9A9E0000",
+   "size": "0x001A3000",
+   "flags": "0x00000009"
+  },
+  {
+   "name": "dash.ExtraAVCodecs.xex",
+   "base": "0x9F7E0000",
+   "size": "0x00356000",
+   "flags": "0x00000009"
+  },
+  {
+   "name": "dash.ExtraAVCodecs2.xex",
+   "base": "0x9C500000",
+   "size": "0x00077000",
+   "flags": "0x00000009"
+  },
+  {
+   "name": "dash.natalpregame.xex",
+   "base": "0x9C780000",
+   "size": "0x00089000",
+   "flags": "0x00000009"
+  },
+  {
+   "name": "dash.xex",
+   "base": "0x92000000",
+   "size": "0x01028000",
+   "flags": "0x00000001"
+  },
+  {
+   "name": "dashnui.xex",
+   "base": "0x9E510000",
+   "size": "0x00344000",
+   "flags": "0x00000009"
+  },
+  {
+   "name": "natalsu.xex",
+   "base": "0x98000000",
+   "size": "0x00009000",
+   "flags": "0x00000009"
+  },
+  {
+   "name": "nuihud.xex",
+   "base": "0x90100000",
+   "size": "0x0000D000",
+   "flags": "0x00000008"
+  },
+  {
+   "name": "ximedicex.xex",
+   "base": "0x814B0000",
+   "size": "0x00070000",
+   "flags": "0x00000008"
+  }
+ ],
+ "plugins": [
+  {
+   "name": "JRPC2.xex",
+   "base": "0x91900000",
+   "size": "0x0002C000",
+   "flags": "0x0000000A",
+   "source": "XeUnshackle BETA v1.03 header"
+  },
+  {
+   "name": "Xbdm.xex",
+   "base": "0x91000000",
+   "size": "0x0001F000",
+   "flags": "0x0000000E",
+   "source": "XeUnshackle BETA v1.03 header"
+  },
+  {
+   "name": "DashLaunch (launch.xex)",
+   "base": "0x91F00000",
+   "size": "0x0001D000",
+   "flags": "0x0000000A",
+   "source": "observed on hardware via XexGetModuleHandle"
+  }
+ ]
+}

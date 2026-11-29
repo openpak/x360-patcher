@@ -92,7 +92,7 @@ int main(void)
 	assert(strstr(output, "initial title fffe07d1"));
 	assert(strstr(output, "title transition 12345678"));
 	assert(strstr(output, "title transition fffe07d1"));
-	assert(writes == 7 && title_calls == 4);
+	assert(writes == 8 && title_calls == 4);
 	assert(openpak_entry(NULL, PROCESS_DETACH, NULL) == 1 && waits == 1 && worker == 0);
 	reset();
 	create_failure = 1;

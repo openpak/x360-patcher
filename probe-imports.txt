@@ -13,3 +13,4 @@ xboxkrnl.exe 0x195 XexGetModuleHandle
 xboxkrnl.exe 0x199 XexLoadImage
 xam.xex 0x1A9 XamLoaderTerminateTitle
 xboxkrnl.exe 0x0F5 NtResumeThread
+xboxkrnl.exe 0x066 KeGetCurrentProcessType
