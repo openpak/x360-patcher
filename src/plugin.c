@@ -88,8 +88,9 @@ static void record(const char *label, uint32_t value)
 static uint32_t monitor(void *context)
 {
 	(void)context;
-	open_log();
-	record("OpenPak plugin phase-1 version", 0x00000100);
+	if (!log_file)
+		open_log();
+	record("OpenPak plugin worker running", 0x00000100);
 	const KernelVersion *v = XboxKrnlVersion;
 	if (!v) {
 		record("kernel version unavailable", 0);
@@ -138,12 +139,15 @@ uint32_t openpak_entry(void *module, uint32_t reason, void *reserved)
 	if (reason == PROCESS_ATTACH && !worker) {
 		uint32_t id;
 		events = 0;
+		/* Log at load, before the worker, so "loaded" and "worker never ran" differ. */
+		open_log();
+		record("OpenPak plugin attached", 0x00000100);
 		__atomic_store_n(&stopping, 0, __ATOMIC_RELEASE);
 		NTSTATUS status =
 			ExCreateThread(&worker, 65536, &id, (void *)thread_start, (void *)monitor, NULL, SYSTEM_THREAD);
 		if (!NT_SUCCESS(status)) {
 			worker = 0;
-			(void)DbgPrint("OpenPak: worker creation failed\n");
+			record("worker creation failed", (uint32_t)status);
 			return 0;
 		}
 	} else if (reason == PROCESS_DETACH && worker) {

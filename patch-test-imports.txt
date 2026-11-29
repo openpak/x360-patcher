@@ -1,0 +1,8 @@
+xboxkrnl.exe 0x0C4 MmQueryAddressProtect
+xboxkrnl.exe 0x0C7 MmSetAddressProtect
+xboxkrnl.exe 0x0AB KeSweepIcacheRange
+xboxkrnl.exe 0x0E1 NtProtectVirtualMemory
+xboxkrnl.exe 0x197 XexGetProcedureAddress
+xboxkrnl.exe 0x07C KeIpiGenericCall
+xboxkrnl.exe 0x0CC NtAllocateVirtualMemory
+xboxkrnl.exe 0x0DC NtFreeVirtualMemory

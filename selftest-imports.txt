@@ -1,0 +1,4 @@
+xboxkrnl.exe 0x244 XeKeysGetKey
+xboxkrnl.exe 0x256 XeKeysConsolePrivateKeySign
+xboxkrnl.exe 0x18A XeCryptRandom
+xboxkrnl.exe 0x192 XeCryptSha
