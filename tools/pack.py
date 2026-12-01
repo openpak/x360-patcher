@@ -24,7 +24,17 @@ MODULE_DEST = "OpenPak/openpak.xex"
 LAUNCH_DEST = "launch.ini"
 SETUP_XEX_DEST = "Applications/OpenPakSetup/default.xex"
 SETUP_INI_DEST = "OpenPak/setup.ini"
-RESERVED_DESTS = {MODULE_DEST, LAUNCH_DEST, SETUP_XEX_DEST, SETUP_INI_DEST}
+XEUNSHACKLE_DEST = "BadUpdatePayload/default.xex"
+XEUNSHACKLE_BACKUP_DEST = "BadUpdatePayload/default.xex.openpak-original"
+XEUNSHACKLE_STAGED_DEST = "OpenPak/xeunshackle-autoexit.xex"
+RESERVED_DESTS = {
+    MODULE_DEST,
+    LAUNCH_DEST,
+    SETUP_XEX_DEST,
+    SETUP_INI_DEST,
+    XEUNSHACKLE_BACKUP_DEST,
+    XEUNSHACKLE_STAGED_DEST,
+}
 PLUGIN_PREFIX = {"hdd": "Hdd:", "usb": "Usb:"}
 CREDENTIAL_PARTS = {"credential", "credentials", "secret", "secrets"}
 CREDENTIAL_SUFFIXES = {".pem", ".pfx", ".p12"}
@@ -285,6 +295,7 @@ def prepare_bundle(
     launch_ini_path: Path,
     medium: str,
     setup_xex_path: Path | None = None,
+    xeunshackle_autoexit_path: Path | None = None,
 ) -> tuple[dict, list[dict], str, str]:
     if medium not in PLUGIN_PREFIX:
         raise PackError(f"unsupported medium: {medium!r}")
@@ -295,6 +306,18 @@ def prepare_bundle(
         source = source.resolve()
         if not source.is_dir():
             raise PackError(f"source directory does not exist: {source}")
+    if xeunshackle_autoexit_path is not None:
+        if pins is None or not any(item["dest"] == XEUNSHACKLE_DEST for item in pins["files"]):
+            raise PackError(
+                f"xeunshackle auto-exit requires pinned {XEUNSHACKLE_DEST} to back up"
+            )
+        if xeunshackle_autoexit_path.is_symlink() or not xeunshackle_autoexit_path.is_file():
+            raise PackError(f"xeunshackle auto-exit XEX is not a regular file: {xeunshackle_autoexit_path}")
+        xeunshackle_autoexit_path = xeunshackle_autoexit_path.resolve()
+        autoexit_digest, autoexit_bytes = sha256_file(xeunshackle_autoexit_path)
+    else:
+        autoexit_digest = None
+        autoexit_bytes = 0
 
     if module_path.is_symlink() or not module_path.is_file():
         raise PackError(f"module is not a regular file: {module_path}")
@@ -313,15 +336,33 @@ def prepare_bundle(
     launch_data = edited_text.encode("utf-8")
 
     entries = []
+    xeunshackle_backup_entry = None
     if pins is not None:
         for item in pins["files"]:
             path = source_file(source, item["source"])
             digest, size = sha256_file(path)
             if digest != item["sha256"]:
                 raise PackError(f"pin mismatch for {item['source']}: {digest}")
-            entries.append(
-                {"dest": item["dest"], "sha256": digest, "bytes": size, "source": path}
-            )
+            if xeunshackle_autoexit_path is not None and item["dest"] == XEUNSHACKLE_DEST:
+                xeunshackle_backup_entry = {
+                    "dest": XEUNSHACKLE_BACKUP_DEST,
+                    "sha256": digest,
+                    "bytes": size,
+                    "source": path,
+                }
+                entries.append(xeunshackle_backup_entry)
+                entries.append(
+                    {
+                        "dest": XEUNSHACKLE_DEST,
+                        "sha256": autoexit_digest,
+                        "bytes": autoexit_bytes,
+                        "source": xeunshackle_autoexit_path,
+                    }
+                )
+            else:
+                entries.append(
+                    {"dest": item["dest"], "sha256": digest, "bytes": size, "source": path}
+                )
     entries.append(
         {"dest": LAUNCH_DEST, "sha256": sha256_bytes(launch_data), "bytes": len(launch_data), "data": launch_data}
     )
@@ -377,6 +418,17 @@ def prepare_bundle(
                 "bytes": setup_ini_entry["bytes"],
             },
         }
+    if xeunshackle_backup_entry is not None:
+        bundle["xeunshackle"] = {
+            "dest": XEUNSHACKLE_DEST,
+            "sha256": autoexit_digest,
+            "bytes": autoexit_bytes,
+            "backup": {
+                "dest": XEUNSHACKLE_BACKUP_DEST,
+                "sha256": xeunshackle_backup_entry["sha256"],
+                "bytes": xeunshackle_backup_entry["bytes"],
+            },
+        }
 
     return bundle, entries, launch_text, edited_text
 
@@ -389,11 +441,18 @@ def build_bundle(
     out: Path,
     medium: str,
     setup_xex_path: Path | None = None,
+    xeunshackle_autoexit_path: Path | None = None,
     force: bool = False,
     dry_run: bool = False,
 ) -> dict:
     bundle, entries, _, _ = prepare_bundle(
-        source, pins, module_path, launch_ini_path, medium, setup_xex_path
+        source,
+        pins,
+        module_path,
+        launch_ini_path,
+        medium,
+        setup_xex_path,
+        xeunshackle_autoexit_path,
     )
     if dry_run:
         return bundle
@@ -426,9 +485,16 @@ def plan_bundle(
     launch_ini_path: Path,
     medium: str,
     setup_xex_path: Path | None = None,
+    xeunshackle_autoexit_path: Path | None = None,
 ) -> dict:
     bundle, entries, original, edited = prepare_bundle(
-        source, pins, module_path, launch_ini_path, medium, setup_xex_path
+        source,
+        pins,
+        module_path,
+        launch_ini_path,
+        medium,
+        setup_xex_path,
+        xeunshackle_autoexit_path,
     )
     diff = "".join(
         difflib.unified_diff(
@@ -445,10 +511,17 @@ def format_plan(plan: dict, verbose: bool = False) -> str:
     bundle = plan["bundle"]
     module = bundle["module"]
     setup = [dest for dest in plan["files"] if dest in (SETUP_XEX_DEST, SETUP_INI_DEST)]
-    static = [dest for dest in plan["files"] if dest not in RESERVED_DESTS]
+    xeunshackle = bundle.get("xeunshackle")
+    xeunshackle_dests = (
+        [XEUNSHACKLE_DEST, XEUNSHACKLE_BACKUP_DEST] if xeunshackle is not None else []
+    )
+    managed = RESERVED_DESTS | set(xeunshackle_dests)
+    static = [dest for dest in plan["files"] if dest not in managed]
     parts = [f"{len(static)} pinned static", "module", "launch.ini"]
     if setup:
         parts.append("setup")
+    if xeunshackle is not None:
+        parts.append("xeunshackle auto-exit + backup")
     lines = [
         f"bundle: {bundle['name']}",
         f"medium: {bundle['medium']}",
@@ -458,6 +531,11 @@ def format_plan(plan: dict, verbose: bool = False) -> str:
     ]
     if setup:
         lines.append("setup: " + ", ".join(setup))
+    if xeunshackle is not None:
+        lines.append(
+            f"xeunshackle: {xeunshackle['dest']} (sha256 {xeunshackle['sha256']}, "
+            f"backup: {xeunshackle['backup']['dest']})"
+        )
     if verbose:
         lines.extend(f"  {dest}" for dest in plan["files"])
     else:
@@ -465,6 +543,7 @@ def format_plan(plan: dict, verbose: bool = False) -> str:
             f"  {dest}" for dest in (MODULE_DEST, LAUNCH_DEST) if dest in plan["files"]
         )
         lines.extend(f"  {dest}" for dest in setup)
+        lines.extend(f"  {dest}" for dest in xeunshackle_dests)
         if static:
             lines.append("  (use --verbose to list the pinned static files)")
     lines.append("launch.ini diff:")
@@ -541,13 +620,33 @@ def verify_bundle(root: Path, pins=None, medium: str | None = None) -> dict:
         raise PackError(f"launch.ini slot {plugin['slot']} does not hold the plugin path")
     if sum(1 for value in values.values() if value.casefold() == str(expected).casefold()) != 1:
         raise PackError("launch.ini holds the plugin path in more than one slot")
+    xeunshackle = manifest.get("xeunshackle")
+    if xeunshackle is not None:
+        if not isinstance(xeunshackle, dict) or xeunshackle.get("dest") != XEUNSHACKLE_DEST:
+            raise PackError("bundle xeunshackle entry is malformed")
+        path = output_file(root, XEUNSHACKLE_DEST)
+        digest, size = sha256_file(path)
+        if digest != xeunshackle.get("sha256") or size != xeunshackle.get("bytes"):
+            raise PackError("xeunshackle auto-exit XEX does not match the bundle manifest")
+        backup = xeunshackle.get("backup")
+        if not isinstance(backup, dict) or backup.get("dest") != XEUNSHACKLE_BACKUP_DEST:
+            raise PackError("bundle xeunshackle entry is missing backup metadata")
+        backup_path = output_file(root, XEUNSHACKLE_BACKUP_DEST)
+        backup_digest, backup_size = sha256_file(backup_path)
+        if backup_digest != backup.get("sha256") or backup_size != backup.get("bytes"):
+            raise PackError("xeunshackle backup does not match the bundle manifest")
     if pins is not None:
         pins = validate_pins(pins)
         for item in pins["files"]:
-            path = output_file(root, item["dest"])
+            target_dest = (
+                XEUNSHACKLE_BACKUP_DEST
+                if xeunshackle is not None and item["dest"] == XEUNSHACKLE_DEST
+                else item["dest"]
+            )
+            path = output_file(root, target_dest)
             digest, _ = sha256_file(path)
             if digest != item["sha256"]:
-                raise PackError(f"pinned file drifted: {item['dest']}")
+                raise PackError(f"pinned file drifted: {target_dest}")
     return manifest
 
 
@@ -570,6 +669,7 @@ def command_build(args) -> int:
         args.out,
         args.medium,
         setup_xex_path=args.setup_xex,
+        xeunshackle_autoexit_path=args.xeunshackle_autoexit,
         force=args.force,
         dry_run=args.dry_run,
     )
@@ -582,7 +682,15 @@ def command_build(args) -> int:
 
 def command_plan(args) -> int:
     pins = load_json(args.pins) if args.pins is not None else None
-    plan = plan_bundle(args.source, pins, args.module, args.launch_ini, args.medium, args.setup_xex)
+    plan = plan_bundle(
+        args.source,
+        pins,
+        args.module,
+        args.launch_ini,
+        args.medium,
+        args.setup_xex,
+        args.xeunshackle_autoexit,
+    )
     sys.stdout.write(format_plan(plan, args.verbose))
     return 0
 
@@ -677,16 +785,44 @@ def doctor_bundle(root: Path, pins=None, medium: str | None = None) -> dict:
         else:
             setup_report["ini"] = {"present": False}
             warnings.append("OpenPak/setup.ini is missing; the setup title will create a first-run state")
+    xeunshackle_report: dict = {"mode": "upstream", "backup": None}
+    xeunshackle = manifest.get("xeunshackle")
+    if xeunshackle is not None:
+        if not isinstance(xeunshackle, dict) or xeunshackle.get("dest") != XEUNSHACKLE_DEST:
+            raise PackError("bundle xeunshackle entry is malformed")
+        path = output_file(root, XEUNSHACKLE_DEST)
+        digest, size = sha256_file(path)
+        if digest != xeunshackle.get("sha256") or size != xeunshackle.get("bytes"):
+            raise PackError("xeunshackle auto-exit XEX does not match the bundle manifest")
+        backup_info = xeunshackle.get("backup")
+        if not isinstance(backup_info, dict) or backup_info.get("dest") != XEUNSHACKLE_BACKUP_DEST:
+            raise PackError("bundle xeunshackle entry is missing backup metadata")
+        backup_path = root / XEUNSHACKLE_BACKUP_DEST
+        if not backup_path.is_file():
+            xeunshackle_report = {"mode": "auto-exit", "backup": "missing"}
+            warnings.append(f"{XEUNSHACKLE_BACKUP_DEST} is missing")
+        else:
+            b_digest, b_size = sha256_file(backup_path)
+            if b_digest != backup_info.get("sha256") or b_size != backup_info.get("bytes"):
+                xeunshackle_report = {"mode": "auto-exit", "backup": "drifted"}
+                warnings.append(f"{XEUNSHACKLE_BACKUP_DEST} does not match the bundle manifest")
+            else:
+                xeunshackle_report = {"mode": "auto-exit", "backup": "ok"}
     if pins is not None:
         pins = validate_pins(pins)
         for item in pins["files"]:
-            path = root / item["dest"]
+            target_dest = (
+                XEUNSHACKLE_BACKUP_DEST
+                if xeunshackle is not None and item["dest"] == XEUNSHACKLE_DEST
+                else item["dest"]
+            )
+            path = root / target_dest
             if not path.is_file():
-                warnings.append(f"pinned file missing: {item['dest']}")
+                warnings.append(f"pinned file missing: {target_dest}")
                 continue
             digest, _ = sha256_file(path)
             if digest != item["sha256"]:
-                warnings.append(f"pinned file drifted: {item['dest']}")
+                warnings.append(f"pinned file drifted: {target_dest}")
     return {
         "name": manifest.get("name"),
         "medium": manifest.get("medium"),
@@ -695,6 +831,7 @@ def doctor_bundle(root: Path, pins=None, medium: str | None = None) -> dict:
         "plugin": {"slot": plugin["slot"], "path": expected},
         "backup": backup.is_file(),
         "setup": setup_report,
+        "xeunshackle": xeunshackle_report,
         "setup_log": (root / "openpak-setup.log").is_file(),
         "plugin_log": (root / "openpak-plugin.log").is_file(),
         "warnings": warnings,
@@ -709,6 +846,9 @@ def format_doctor(report: dict) -> str:
         f"plugin: {report['plugin']['slot']} = {report['plugin']['path']}",
         f"backup: {'present' if report['backup'] else 'missing'}",
     ]
+    xe = report.get("xeunshackle") or {"mode": "upstream", "backup": None}
+    if xe["mode"] == "auto-exit":
+        lines.append(f"xeunshackle: auto-exit (backup: {xe['backup']})")
     setup = report["setup"]
     if setup["xex"] == "ok":
         ini = setup["ini"] or {}
@@ -757,6 +897,7 @@ def make_parser() -> argparse.ArgumentParser:
     build.add_argument("--out", required=True, type=Path)
     build.add_argument("--medium", required=True, choices=sorted(PLUGIN_PREFIX))
     build.add_argument("--setup-xex", type=Path)
+    build.add_argument("--xeunshackle-autoexit", type=Path)
     build.add_argument("--force", action="store_true")
     build.add_argument("--dry-run", action="store_true")
     build.set_defaults(func=command_build)
@@ -768,6 +909,7 @@ def make_parser() -> argparse.ArgumentParser:
     plan.add_argument("--launch-ini", required=True, type=Path)
     plan.add_argument("--medium", required=True, choices=sorted(PLUGIN_PREFIX))
     plan.add_argument("--setup-xex", type=Path)
+    plan.add_argument("--xeunshackle-autoexit", type=Path)
     plan.add_argument("--verbose", action="store_true")
     plan.set_defaults(func=command_plan)
 

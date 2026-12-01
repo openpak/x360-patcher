@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#define MAX_FILES 8
+#define MAX_FILES 16
 #define MAX_LOGS 64
 #define MAX_FILE_TEXT 4096
 #define MAX_LOG_TEXT 192
@@ -21,6 +21,7 @@ typedef struct {
 	int log_count;
 	const char *read_error;
 	const char *fail_write;
+	const char *fail_copy_dest;
 } fake_io;
 
 static int failures;
@@ -110,6 +111,23 @@ static int fake_write(void *context, const char *path, const char *data, uint32_
 	return 1;
 }
 
+static int fake_copy(void *context, const char *source, const char *dest)
+{
+	fake_io *fake = context;
+	if (fake->fail_copy_dest && strcmp(fake->fail_copy_dest, dest) == 0)
+		return 0;
+	fake_file *src = fake_find(fake, source);
+	if (!src || src->length == 0)
+		return 0;
+	fake_file *dst = fake_alloc(fake, dest);
+	if (!dst || src->length >= MAX_FILE_TEXT)
+		return 0;
+	memcpy(dst->text, src->text, src->length);
+	dst->length = src->length;
+	dst->text[src->length] = 0;
+	return 1;
+}
+
 static void fake_log(void *context, const char *label, const char *value)
 {
 	fake_io *fake = context;
@@ -136,8 +154,17 @@ static int log_contains(const fake_io *fake, const char *text)
 
 static int run_setup(fake_io *fake)
 {
-	setup_io io = { fake_exists, fake_read, fake_write, fake_log, fake_log_value, fake };
-	setup_paths paths = { "state", "module", "launch", "backup", "Hdd:\\OpenPak\\openpak.xex" };
+	setup_io io = { fake_exists, fake_read, fake_write, fake_copy, fake_log, fake_log_value, fake };
+	setup_paths paths = {
+		"state",
+		"module",
+		"launch",
+		"backup",
+		"Hdd:\\OpenPak\\openpak.xex",
+		"xe-staged",
+		"xe-target",
+		"xe-backup",
+	};
 	return setup_run(&io, &paths);
 }
 
@@ -379,6 +406,101 @@ static void test_crlf_is_preserved(void)
 		"plugin2 = Hdd:\\other.xex\r\n") == 0);
 }
 
+static void test_install_with_staged_xeunshackle_creates_backup(void)
+{
+	fake_io fake;
+	fake_init(&fake);
+	put_state(&fake, "install", 0, "unlinked");
+	fake_put(&fake, "module", "M");
+	fake_put(&fake, "launch", launch_free);
+	fake_put(&fake, "xe-target", "ORIG-XEUNSHACKLE");
+	fake_put(&fake, "xe-staged", "AUTOEXIT-XEUNSHACKLE");
+	CHECK(run_setup(&fake) == SETUP_EXIT_INSTALLED);
+	CHECK(strcmp(fake_get(&fake, "xe-backup"), "ORIG-XEUNSHACKLE") == 0);
+	CHECK(strcmp(fake_get(&fake, "xe-target"), "AUTOEXIT-XEUNSHACKLE") == 0);
+	CHECK(log_contains(&fake, "xeunshackle backup: created"));
+	CHECK(log_contains(&fake, "xeunshackle: installed"));
+	CHECK(strstr(fake_get(&fake, "state"), "last_result=installed\n") != NULL);
+}
+
+static void test_install_preserves_existing_xeunshackle_backup(void)
+{
+	fake_io fake;
+	fake_init(&fake);
+	put_state(&fake, "install", 1, "unlinked");
+	fake_put(&fake, "module", "M");
+	fake_put(&fake, "launch", launch_active);
+	fake_put(&fake, "backup", launch_free);
+	fake_put(&fake, "xe-backup", "FIRST-ORIG");
+	fake_put(&fake, "xe-target", "PREV-AUTOEXIT");
+	fake_put(&fake, "xe-staged", "NEW-AUTOEXIT");
+	CHECK(run_setup(&fake) == SETUP_EXIT_INSTALLED);
+	CHECK(strcmp(fake_get(&fake, "xe-backup"), "FIRST-ORIG") == 0);
+	CHECK(strcmp(fake_get(&fake, "xe-target"), "NEW-AUTOEXIT") == 0);
+	CHECK(log_contains(&fake, "xeunshackle: installed"));
+}
+
+static void test_install_fails_when_xeunshackle_target_missing(void)
+{
+	fake_io fake;
+	fake_init(&fake);
+	put_state(&fake, "install", 0, "unlinked");
+	fake_put(&fake, "module", "M");
+	fake_put(&fake, "launch", launch_free);
+	fake_put(&fake, "xe-staged", "AUTOEXIT-XEUNSHACKLE");
+	CHECK(run_setup(&fake) == SETUP_EXIT_FAILED);
+	CHECK(fake_get(&fake, "xe-backup") == NULL);
+	CHECK(fake_get(&fake, "xe-target") == NULL);
+	CHECK(strstr(fake_get(&fake, "state"), "last_result=xeunshackle-missing-target\n") != NULL);
+}
+
+static void test_install_fails_when_xeunshackle_backup_copy_fails(void)
+{
+	fake_io fake;
+	fake_init(&fake);
+	put_state(&fake, "install", 0, "unlinked");
+	fake_put(&fake, "module", "M");
+	fake_put(&fake, "launch", launch_free);
+	fake_put(&fake, "xe-target", "ORIG-XEUNSHACKLE");
+	fake_put(&fake, "xe-staged", "AUTOEXIT-XEUNSHACKLE");
+	fake.fail_copy_dest = "xe-backup";
+	CHECK(run_setup(&fake) == SETUP_EXIT_FAILED);
+	CHECK(strcmp(fake_get(&fake, "xe-target"), "ORIG-XEUNSHACKLE") == 0);
+	CHECK(fake_get(&fake, "xe-backup") == NULL);
+	CHECK(strstr(fake_get(&fake, "state"), "last_result=xeunshackle-backup-failed\n") != NULL);
+}
+
+static void test_disable_restores_xeunshackle_backup(void)
+{
+	fake_io fake;
+	fake_init(&fake);
+	put_state(&fake, "disable", 1, "unlinked");
+	fake_put(&fake, "module", "M");
+	fake_put(&fake, "launch", launch_active);
+	fake_put(&fake, "xe-backup", "ORIG-XEUNSHACKLE");
+	fake_put(&fake, "xe-target", "AUTOEXIT-XEUNSHACKLE");
+	CHECK(run_setup(&fake) == SETUP_EXIT_DISABLED);
+	CHECK(strcmp(fake_get(&fake, "xe-target"), "ORIG-XEUNSHACKLE") == 0);
+	CHECK(strcmp(fake_get(&fake, "xe-backup"), "ORIG-XEUNSHACKLE") == 0);
+	CHECK(log_contains(&fake, "xeunshackle: restored"));
+	CHECK(log_contains(&fake, "next: reboot to apply"));
+}
+
+static void test_disable_restores_xeunshackle_when_plugin_inactive(void)
+{
+	fake_io fake;
+	fake_init(&fake);
+	put_state(&fake, "disable", 1, "unlinked");
+	fake_put(&fake, "module", "M");
+	fake_put(&fake, "launch", launch_free);
+	fake_put(&fake, "xe-backup", "ORIG-XEUNSHACKLE");
+	fake_put(&fake, "xe-target", "AUTOEXIT-XEUNSHACKLE");
+	CHECK(run_setup(&fake) == SETUP_EXIT_DISABLED);
+	CHECK(strcmp(fake_get(&fake, "xe-target"), "ORIG-XEUNSHACKLE") == 0);
+	CHECK(log_contains(&fake, "xeunshackle: restored"));
+	CHECK(log_contains(&fake, "next: reboot to apply"));
+}
+
 int main(void)
 {
 	test_first_run();
@@ -397,6 +519,12 @@ int main(void)
 	test_launch_write_failure();
 	test_first_run_state_write_failure();
 	test_crlf_is_preserved();
+	test_install_with_staged_xeunshackle_creates_backup();
+	test_install_preserves_existing_xeunshackle_backup();
+	test_install_fails_when_xeunshackle_target_missing();
+	test_install_fails_when_xeunshackle_backup_copy_fails();
+	test_disable_restores_xeunshackle_backup();
+	test_disable_restores_xeunshackle_when_plugin_inactive();
 	if (failures)
 		fprintf(stderr, "%d setup run checks failed\n", failures);
 	return failures ? 1 : 0;

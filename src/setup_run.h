@@ -25,6 +25,7 @@ typedef struct {
 	int (*exists)(void *context, const char *path);
 	int (*read)(void *context, const char *path, char *buffer, uint32_t capacity, uint32_t *length);
 	int (*write)(void *context, const char *path, const char *data, uint32_t length);
+	int (*copy)(void *context, const char *source, const char *dest);
 	void (*log)(void *context, const char *label, const char *value);
 	void (*log_value)(void *context, const char *label, uint32_t value);
 	void *context;
@@ -36,6 +37,9 @@ typedef struct {
 	const char *launch;
 	const char *backup;
 	const char *plugin_path;
+	const char *xeunshackle_staged;
+	const char *xeunshackle_target;
+	const char *xeunshackle_backup;
 } setup_paths;
 
 int setup_run(const setup_io *io, const setup_paths *paths);

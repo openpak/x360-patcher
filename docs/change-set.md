@@ -12,8 +12,11 @@ is not touched on the console.
 | `Hdd:\OpenPak\openpak.xex` | OpenPak resident module (phase 1 logging prototype) | delete the file |
 | `Hdd:\OpenPak\openpak.json` | module state and enrollment status (planned) | delete with `OpenPak\` |
 | `Hdd:\OpenPak\setup.ini` | Setup scaffold consent, enrollment placeholder and one-shot action | delete with `OpenPak\`; delete resets to first run |
+| `Hdd:\OpenPak\xeunshackle-autoexit.xex` | optional staged auto-exit XeUnshackle v1.03 build installed by Setup | delete with `OpenPak\` |
 | `Hdd:\Applications\OpenPakSetup\default.xex` | Setup scaffold title (path is a suggestion) | delete the application folder |
 | `Hdd:\OpenPak\credentials\` | per-device material (planned); never in a bundle | revoke and delete; never copy |
+| `Hdd:\BadUpdatePayload\default.xex` | optional auto-exit XeUnshackle v1.03 copy (auto-exits to dashboard after ~2 s unless a button/trigger is held) | `BadUpdatePayload\default.xex.openpak-original` written before replacement; restore on rollback |
+| `Hdd:\BadUpdatePayload\default.xex.openpak-original` | first pre-replace backup of pinned upstream XeUnshackle v1.03 | keep until rollback is verified; restore over `default.xex` to revert |
 | `Hdd:\launch.ini` | one unused `[Plugins]` slot points at the module | `launch.ini.openpak-original` written before the first edit |
 | `Hdd:\launch.ini.openpak-original` | first pre-edit config backup | keep until rollback is verified; then delete |
 | `Hdd:\openpak-plugin.log` | diagnostic log; replaced on each load | copy before reboot |
@@ -21,27 +24,40 @@ is not touched on the console.
 
 The Setup scaffold writes `launch.ini.openpak-original` before its first edit,
 fills only an empty `[Plugins]` slot, and does not copy a bundle `launch.ini` over
-the live one. A bundle built from a template is a preview. The scaffold's
-`launch.ini` write is direct, not temporary-file plus rename; restore the backup
-if a write is interrupted.
+the live one. When the optional auto-exit XeUnshackle build is staged at
+`Hdd:\OpenPak\xeunshackle-autoexit.xex` (or passed via `tools/pack.py --xeunshackle-autoexit`),
+the patcher backs up the pinned upstream `BadUpdatePayload\default.xex` to
+`BadUpdatePayload\default.xex.openpak-original` once before installing the
+auto-exit copy over `BadUpdatePayload\default.xex`. A bundle built from a template
+is a preview. On-console writes in the Setup scaffold are direct, not
+temporary-file plus rename; restore the `.openpak-original` backup if a write is
+interrupted.
 
 ## Not changed
 
 - NAND, hypervisor, kernel, eFuses, DVD keys or keyvault.
-- The ABadAvatar avatar/profile item, the exploit stages or
-  `BadUpdatePayload/default.xex`.
+- The ABadAvatar avatar/profile item or the exploit stages (`BadUpdateExploit-*`,
+  `GamerProfile.xex`, `update_data.bin`, `xke_update.bin`). `BadUpdatePayload/default.xex`
+  is left untouched unless the optional auto-exit XeUnshackle build is installed,
+  in which case the original is preserved at `BadUpdatePayload/default.xex.openpak-original`.
 - Player profiles, saves, installed games, title updates or the dashboard.
 - `Sfc:\dash.xex`.
 - DNS, hosts or `launch.ini` network settings in phase 1.
 
 ## Boot chain
 
-`ABadAvatar avatar -> stage chain -> BadUpdatePayload/default.xex (XeUnshackle) ->
+`ABadAvatar avatar -> stage chain -> BadUpdatePayload/default.xex (XeUnshackle, optional auto-exit after ~2 s) ->
 DashLaunch -> OpenPak/openpak.xex + dashboard`
 
-OpenPak does not replace the avatar item or `default.xex` in this phase. The
-resident module only logs version, kernel and title transitions; it makes no
-network requests and does not change authentication or trust.
+OpenPak does not replace the avatar item or exploit stages. When the optional
+auto-exit XeUnshackle v1.03 build is installed, XeUnshackle runs its full
+upstream HV/kernel patch set, BadStorage, DashLaunch load and MAC backup, shows
+the keys/status screen, and automatically exits to the dashboard after ~2 s
+(triggering DashLaunch plugin loading) unless any gamepad button or trigger is
+held (keeping CPUKey, DVDKey, Save Info and Dump 1BL reachable) or DashLaunch
+failed to load. The resident module only logs version, kernel and title
+transitions; it makes no network requests and does not change authentication or
+trust.
 
 ## Network endpoints (later phases)
 
@@ -53,8 +69,10 @@ primary but are not served yet. Phase 1 changes none of this.
 
 ## Rollback
 
-1. Set `action=disable` in `OpenPak\setup.ini` and run the setup title, or remove
-   the OpenPak `[Plugins]` slot manually.
+1. Set `action=disable` in `OpenPak\setup.ini` and run the setup title (clears
+   the OpenPak `[Plugins]` slot and restores `BadUpdatePayload\default.xex.openpak-original`
+   if present), or remove the OpenPak `[Plugins]` slot manually and copy
+   `BadUpdatePayload\default.xex.openpak-original` back over `BadUpdatePayload\default.xex`.
 2. Restore `launch.ini.openpak-original` if any unrelated edit is suspected.
 3. Delete `Hdd:\OpenPak\` and the setup application folder; keep logs if needed.
 4. Reboot through the exploit and verify the dashboard and one game.

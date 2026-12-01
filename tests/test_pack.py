@@ -28,6 +28,8 @@ class PackTests(unittest.TestCase):
         self.module.write_bytes(b"module")
         self.setup = self.base / "openpak-setup.xex"
         self.setup.write_bytes(b"setup")
+        self.autoexit = self.base / "xeunshackle-autoexit.xex"
+        self.autoexit.write_bytes(b"autoexit-payload")
         self.out = self.base / "out"
         self.layout = {
             "name": "test",
@@ -42,11 +44,14 @@ class PackTests(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.base, ignore_errors=True)
 
-    def build(self, medium="hdd", force=False, dry_run=False, setup_xex=None):
+    def build(self, medium="hdd", force=False, dry_run=False, setup_xex=None, xeunshackle_autoexit=None):
         pins = pack.generate_pins(self.source, self.layout)
         return pack.build_bundle(
             self.source, pins, self.module, self.launch, self.out, medium,
-            setup_xex_path=setup_xex, force=force, dry_run=dry_run,
+            setup_xex_path=setup_xex,
+            xeunshackle_autoexit_path=xeunshackle_autoexit,
+            force=force,
+            dry_run=dry_run,
         )
 
     def test_build_and_verify_hdd(self):
@@ -298,6 +303,71 @@ class PackTests(unittest.TestCase):
         self.build()
         second = (self.out / "openpak-bundle.json").read_text(encoding="utf-8")
         self.assertEqual(first, second)
+
+    def test_xeunshackle_autoexit_installs_with_backup(self):
+        for medium in ("hdd", "usb"):
+            shutil.rmtree(self.out, ignore_errors=True)
+            pins = pack.generate_pins(self.source, self.layout)
+            bundle = self.build(medium=medium, xeunshackle_autoexit=self.autoexit)
+            self.assertIn("xeunshackle", bundle)
+            self.assertEqual(
+                (self.out / "BadUpdatePayload" / "default.xex").read_bytes(),
+                b"autoexit-payload",
+            )
+            self.assertEqual(
+                (self.out / "BadUpdatePayload" / "default.xex.openpak-original").read_bytes(),
+                b"payload",
+            )
+            pack.verify_bundle(self.out, pins, medium)
+            report = pack.doctor_bundle(self.out, pins, medium)
+            self.assertEqual(report["xeunshackle"], {"mode": "auto-exit", "backup": "ok"})
+            self.assertIn("xeunshackle: auto-exit (backup: ok)", pack.format_doctor(report))
+
+    def test_xeunshackle_autoexit_requires_pinned_default_xex(self):
+        with self.assertRaisesRegex(pack.PackError, "requires pinned BadUpdatePayload/default.xex"):
+            pack.build_bundle(
+                None,
+                None,
+                self.module,
+                self.launch,
+                self.out,
+                "hdd",
+                xeunshackle_autoexit_path=self.autoexit,
+            )
+
+    def test_xeunshackle_autoexit_plan_lists_replacement_and_backup(self):
+        pins = pack.generate_pins(self.source, self.layout)
+        plan = pack.plan_bundle(
+            self.source,
+            pins,
+            self.module,
+            self.launch,
+            "hdd",
+            xeunshackle_autoexit_path=self.autoexit,
+        )
+        text = pack.format_plan(plan)
+        self.assertIn("xeunshackle: BadUpdatePayload/default.xex", text)
+        self.assertIn("BadUpdatePayload/default.xex.openpak-original", text)
+        self.assertIn("xeunshackle auto-exit + backup", text)
+
+    def test_xeunshackle_autoexit_verify_and_doctor_detect_tampering(self):
+        pins = pack.generate_pins(self.source, self.layout)
+        self.build(xeunshackle_autoexit=self.autoexit)
+        (self.out / "BadUpdatePayload" / "default.xex.openpak-original").write_bytes(b"corrupt")
+        with self.assertRaisesRegex(pack.PackError, "bundle mismatch"):
+            pack.verify_bundle(self.out, pins, "hdd")
+        report = pack.doctor_bundle(self.out, pins, "hdd")
+        self.assertEqual(report["xeunshackle"]["backup"], "drifted")
+        self.assertIn("does not match the bundle manifest", "\n".join(report["warnings"]))
+
+    def test_xeunshackle_backup_and_staged_paths_are_reserved(self):
+        for dest in (
+            "BadUpdatePayload/default.xex.openpak-original",
+            "OpenPak/xeunshackle-autoexit.xex",
+        ):
+            layout = {"files": [{"source": "BadUpdatePayload/default.xex", "dest": dest}]}
+            with self.assertRaisesRegex(pack.PackError, "must not contain"):
+                pack.generate_pins(self.source, layout)
 
 
 if __name__ == "__main__":

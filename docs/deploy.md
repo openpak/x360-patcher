@@ -60,6 +60,62 @@ module, the plugin slot and every copied hash. Do not include
 XeXMenu tree and the XeXMenu LIVE package); `tools/pins/current-hdd.layout.json`
 regenerates it. Aurora and the profile are not part of that set.
 
+### Auto-exit XeUnshackle (optional)
+
+Upstream XeUnshackle BETA v1.03 (`github.com/Byrom90/XeUnshackle`, `v1.03`) waits
+indefinitely for a Back press before exiting to the dashboard, and DashLaunch
+loads configured plugins only when XeUnshackle exits. `tools/xeunshackle_patch.py`
+produces a deterministic auto-exiting copy from a pinned upstream
+`BadUpdatePayload/default.xex` (never bundled in this repo):
+
+```sh
+make xeunshackle-autoexit XEUNSHACKLE_ORIG=/path/to/BadUpdatePayload/default.xex
+# or directly:
+python3 tools/xeunshackle_patch.py build \
+  --in /path/to/BadUpdatePayload/default.xex \
+  --out build/xeunshackle-autoexit.xex \
+  --delay-ms 2000
+python3 tools/xeunshackle_patch.py verify build/xeunshackle-autoexit.xex \
+  --expect-delay-ms 2000 --expect-skip-video
+```
+
+The tool verifies the upstream SHA-256 (`4260e707…`), XEX2 header SHA-1 digest,
+all 65 retail AES/LZX blocks, and all 109 64-KiB page SHA-1 hashes before
+injecting the helper into `.text` alignment padding and repacking a valid
+retail-encrypted basic-compressed XEX2 with updated page hashes and header
+digest. At boot the patched XEX2 runs all upstream HV/kernel patches,
+BadStorage, DashLaunch and MAC backup, skips the chain-break video by default
+(use `--keep-video` to preserve it), displays the keys/status screen, and calls
+`XLaunchNewImage(XLAUNCH_KEYWORD_DEFAULT_APP, 0)` after ~2 s unless:
+
+- any controller button is held/pressed or either trigger is pulled (`>= 30`),
+  which latches auto-exit off for that boot so CPUKey/DVDKey/Save/Dump 1BL stay
+  reachable until Back is pressed;
+- DashLaunch failed to load (`bDLisLoaded == 0`), keeping the error visible; or
+- `DisableButtons != 0` (save/1BL dump in progress).
+
+Install via the host packager (`--xeunshackle-autoexit` requires pinned
+`BadUpdatePayload/default.xex` and copies the verified original to
+`BadUpdatePayload/default.xex.openpak-original`):
+
+```sh
+python3 tools/pack.py plan --source /reviewed/abadavatar --pins pins.json \
+  --module build/openpak.xex --launch-ini /path/to/active/launch.ini \
+  --xeunshackle-autoexit build/xeunshackle-autoexit.xex --medium hdd
+python3 tools/pack.py build --source /reviewed/abadavatar --pins pins.json \
+  --module build/openpak.xex --launch-ini /path/to/active/launch.ini \
+  --setup-xex build/openpak-setup.xex \
+  --xeunshackle-autoexit build/xeunshackle-autoexit.xex \
+  --out /media/hdd --medium hdd
+```
+
+Alternatively, stage `build/xeunshackle-autoexit.xex` at
+`Hdd:\OpenPak\xeunshackle-autoexit.xex` and run `OpenPakSetup` with
+`action=install` (backs up `BadUpdatePayload\default.xex` to
+`BadUpdatePayload\default.xex.openpak-original` before replacing; `action=disable`
+restores the backup). **Hardware gate:** do not deploy to a console until the
+Setup/plugin hardware acceptance test has passed.
+
 ### Setup scaffold
 
 `make setup` builds `build/openpak-setup.xex`, a standalone title that edits one
