@@ -15,13 +15,17 @@ Do not treat a source review as console acceptance.
 | --- | --- |
 | `Hdd:\OpenPak\openpak.xex` | resident module to enable (must already exist) |
 | `Hdd:\OpenPak\setup.ini` | consent, enrollment placeholder and the next action |
+| `Hdd:\OpenPak\xeunshackle-autoexit.xex` | optional staged auto-exit XeUnshackle v1.03 build; when present, installed on `action=install` |
+| `Hdd:\BadUpdatePayload\default.xex` | replaced only when `xeunshackle-autoexit.xex` is staged (`action=install`), restored on `action=disable` if backup exists |
+| `Hdd:\BadUpdatePayload\default.xex.openpak-original` | written once before replacing `default.xex`; never overwritten |
 | `Hdd:\launch.ini` | one unused `[Plugins]` slot, only for `action=install` or `action=disable` |
 | `Hdd:\launch.ini.openpak-original` | written once, before the first `launch.ini` edit |
 | `Hdd:\openpak-setup.log` | one-run status/result log; replaced on each launch |
 
 It does not touch the NAND, hypervisor, kernel, eFuses, keyvault, the ABadAvatar
-payload, profiles, saves, games, `Sfc:\dash.xex` or DNS. See the
-[console change set](change-set.md).
+avatar/stages, profiles, saves, games, `Sfc:\dash.xex` or DNS. `BadUpdatePayload\default.xex`
+is left untouched unless `Hdd:\OpenPak\xeunshackle-autoexit.xex` is staged (or a
+backup exists during `action=disable`). See the [console change set](change-set.md).
 
 ## Install and use
 

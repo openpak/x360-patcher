@@ -56,6 +56,12 @@ int setup_run(const setup_io *io, const setup_paths *paths)
 
 	int module_present = io->exists(io->context, paths->module);
 	int backup_present = io->exists(io->context, paths->backup);
+	int xe_configured = paths->xeunshackle_target && paths->xeunshackle_backup;
+	int xe_staged_present = (xe_configured && paths->xeunshackle_staged)
+		? io->exists(io->context, paths->xeunshackle_staged)
+		: 0;
+	int xe_target_present = xe_configured ? io->exists(io->context, paths->xeunshackle_target) : 0;
+	int xe_backup_present = xe_configured ? io->exists(io->context, paths->xeunshackle_backup) : 0;
 	char launch_text[SETUP_TEXT_MAX];
 	uint32_t launch_length = 0;
 	int launch_read = io->read(io->context, paths->launch, launch_text, sizeof launch_text, &launch_length);
@@ -69,6 +75,11 @@ int setup_run(const setup_io *io, const setup_paths *paths)
 	if (launch_present)
 		io->log_value(io->context, "launch bytes", launch_length);
 	io->log_value(io->context, "backup present", (uint32_t)backup_present);
+	if (xe_configured) {
+		io->log_value(io->context, "xeunshackle staged present", (uint32_t)xe_staged_present);
+		io->log_value(io->context, "xeunshackle target present", (uint32_t)xe_target_present);
+		io->log_value(io->context, "xeunshackle backup present", (uint32_t)xe_backup_present);
+	}
 	if (slot[0])
 		io->log(io->context, "slot", slot);
 	io->log_value(io->context, "active", (uint32_t)active);
@@ -140,6 +151,39 @@ int setup_run(const setup_io *io, const setup_paths *paths)
 				}
 			}
 		}
+		if ((exit_code == SETUP_EXIT_INSTALLED || exit_code == SETUP_EXIT_ALREADY_INSTALLED) &&
+			xe_staged_present) {
+			if (!io->copy) {
+				set_result(&state, "xeunshackle-copy-unsupported");
+				exit_code = SETUP_EXIT_FAILED;
+			} else if (!xe_target_present) {
+				set_result(&state, "xeunshackle-missing-target");
+				exit_code = SETUP_EXIT_FAILED;
+			} else {
+				if (!xe_backup_present) {
+					if (!io->copy(io->context, paths->xeunshackle_target, paths->xeunshackle_backup)) {
+						set_result(&state, "xeunshackle-backup-failed");
+						io->log_value(io->context, "xeunshackle backup status", 1);
+						exit_code = SETUP_EXIT_FAILED;
+					} else {
+						xe_backup_present = 1;
+						io->log(io->context, "xeunshackle backup", "created");
+					}
+				}
+				if (xe_backup_present && exit_code != SETUP_EXIT_FAILED) {
+					if (!io->copy(io->context, paths->xeunshackle_staged, paths->xeunshackle_target)) {
+						set_result(&state, "xeunshackle-write-failed");
+						io->log_value(io->context, "xeunshackle write status", 1);
+						exit_code = SETUP_EXIT_FAILED;
+					} else {
+						io->log(io->context, "xeunshackle", "installed");
+						set_result(&state, "installed");
+						reboot = 1;
+						exit_code = SETUP_EXIT_INSTALLED;
+					}
+				}
+			}
+		}
 	} else if (state.action == SETUP_ACTION_DISABLE) {
 		if (!launch_present) {
 			set_result(&state, "missing-launch");
@@ -163,6 +207,22 @@ int setup_run(const setup_io *io, const setup_paths *paths)
 				exit_code = SETUP_EXIT_NOT_INSTALLED;
 			} else {
 				set_result(&state, "launch-too-large");
+			}
+		}
+		if ((exit_code == SETUP_EXIT_DISABLED || exit_code == SETUP_EXIT_NOT_INSTALLED) &&
+			xe_backup_present) {
+			if (!io->copy) {
+				set_result(&state, "xeunshackle-copy-unsupported");
+				exit_code = SETUP_EXIT_FAILED;
+			} else if (!io->copy(io->context, paths->xeunshackle_backup, paths->xeunshackle_target)) {
+				set_result(&state, "xeunshackle-restore-failed");
+				io->log_value(io->context, "xeunshackle restore status", 1);
+				exit_code = SETUP_EXIT_FAILED;
+			} else {
+				io->log(io->context, "xeunshackle", "restored");
+				set_result(&state, "disabled");
+				reboot = 1;
+				exit_code = SETUP_EXIT_DISABLED;
 			}
 		}
 	} else {

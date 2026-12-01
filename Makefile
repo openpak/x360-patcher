@@ -8,7 +8,7 @@ IMPORTS := $(shell $(PYTHON) $(SDK)/tools/gen_imports.py --list imports.txt)
 OBJECTS := $(BUILD)/plugin.o $(IMPORTS:%=$(BUILD)/imports/%.o)
 CFLAGS := -mcpu=cell -std=gnu17 -O2 -g -Wall -Wextra -Werror -ffreestanding -fno-builtin -fno-pic -I$(SDK)/include -MMD -MP
 
-.PHONY: all check setup
+.PHONY: all check setup xeunshackle-autoexit
 all: $(BUILD)/openpak.xex
 
 $(BUILD)/tmp:
@@ -92,3 +92,11 @@ $(BUILD)/openpak-setup.xex: $(BUILD)/openpak-setup.elf $(SDK)/tools/elf2xex.py
 	$(PYTHON) $(SDK)/tools/elf2xex.py $< $@ --stack-size 65536
 
 -include $(BUILD)/setup.d
+
+# Auto-exiting XeUnshackle BETA v1.03 build derived from a pinned upstream copy.
+# Usage: make xeunshackle-autoexit XEUNSHACKLE_ORIG=/path/to/BadUpdatePayload/default.xex
+XEUNSHACKLE_DELAY_MS ?= 2000
+xeunshackle-autoexit: | $(BUILD)/tmp
+	@test -n "$(XEUNSHACKLE_ORIG)" || { echo "Set XEUNSHACKLE_ORIG=/path/to/XeUnshackle-v1.03/default.xex" >&2; exit 2; }
+	$(PYTHON) tools/xeunshackle_patch.py build --in "$(XEUNSHACKLE_ORIG)" --out $(BUILD)/xeunshackle-autoexit.xex --delay-ms $(XEUNSHACKLE_DELAY_MS)
+	$(PYTHON) tools/xeunshackle_patch.py verify $(BUILD)/xeunshackle-autoexit.xex --expect-delay-ms $(XEUNSHACKLE_DELAY_MS) --expect-skip-video

@@ -13,15 +13,19 @@ typedef struct {
 } KernelVersion;
 extern const KernelVersion *const XboxKrnlVersion;
 
-#define SETUP_VERSION 0x00000100u
+#define SETUP_VERSION 0x00000200u
 
 #define STATE_PATH "\\Device\\Harddisk0\\Partition1\\OpenPak\\setup.ini"
 #define MODULE_PATH "\\Device\\Harddisk0\\Partition1\\OpenPak\\openpak.xex"
 #define LAUNCH_PATH "\\Device\\Harddisk0\\Partition1\\launch.ini"
 #define BACKUP_PATH "\\Device\\Harddisk0\\Partition1\\launch.ini.openpak-original"
 #define PLUGIN_PATH "Hdd:\\OpenPak\\openpak.xex"
+#define XEUNSHACKLE_STAGED_PATH "\\Device\\Harddisk0\\Partition1\\OpenPak\\xeunshackle-autoexit.xex"
+#define XEUNSHACKLE_TARGET_PATH "\\Device\\Harddisk0\\Partition1\\BadUpdatePayload\\default.xex"
+#define XEUNSHACKLE_BACKUP_PATH "\\Device\\Harddisk0\\Partition1\\BadUpdatePayload\\default.xex.openpak-original"
 
 static HANDLE log_file;
+static char copy_buffer[32768];
 
 static const char *const log_paths[] = {
 	"\\Device\\Harddisk0\\Partition1\\openpak-setup.log",
@@ -163,6 +167,64 @@ static NTSTATUS write_file(const char *path, const char *data, uint32_t length)
 	return status;
 }
 
+static NTSTATUS copy_file(const char *source_path, const char *dest_path)
+{
+	uint16_t src_len = (uint16_t)text_length(source_path);
+	ANSI_STRING src_name = { src_len, (uint16_t)(src_len + 1), source_path };
+	OBJECT_ATTRIBUTES src_attr = { .name = &src_name };
+	IO_STATUS_BLOCK io;
+	HANDLE src = 0;
+	NTSTATUS status = NtCreateFile(&src, GENERIC_READ | SYNCHRONIZE, &src_attr, &io, NULL,
+		FILE_ATTRIBUTE_NORMAL, FILE_SHARE_READ | FILE_SHARE_WRITE, FILE_OPEN,
+		FILE_SYNCHRONOUS_IO_NONALERT | FILE_NON_DIRECTORY_FILE);
+	if (!NT_SUCCESS(status))
+		return status;
+
+	uint16_t dst_len = (uint16_t)text_length(dest_path);
+	ANSI_STRING dst_name = { dst_len, (uint16_t)(dst_len + 1), dest_path };
+	OBJECT_ATTRIBUTES dst_attr = { .name = &dst_name };
+	HANDLE dst = 0;
+	status = NtCreateFile(&dst, GENERIC_WRITE | SYNCHRONIZE, &dst_attr, &io, NULL,
+		FILE_ATTRIBUTE_NORMAL, FILE_SHARE_READ | FILE_SHARE_WRITE, FILE_OVERWRITE_IF,
+		FILE_SYNCHRONOUS_IO_NONALERT | FILE_NON_DIRECTORY_FILE);
+	if (!NT_SUCCESS(status)) {
+		(void)NtClose(src);
+		return status;
+	}
+
+	uint32_t total = 0;
+	for (;;) {
+		status = NtReadFile(src, 0, NULL, NULL, &io, copy_buffer, (uint32_t)sizeof copy_buffer, NULL);
+		if (status == STATUS_END_OF_FILE) {
+			status = STATUS_SUCCESS;
+			break;
+		}
+		if (!NT_SUCCESS(status))
+			break;
+		if (!NT_SUCCESS(io.status)) {
+			status = io.status;
+			break;
+		}
+		uint32_t chunk = io.information;
+		if (chunk == 0)
+			break;
+		status = NtWriteFile(dst, 0, NULL, NULL, &io, copy_buffer, chunk, NULL);
+		if (!NT_SUCCESS(status))
+			break;
+		if (!NT_SUCCESS(io.status) || io.information != chunk) {
+			status = NT_SUCCESS(io.status) ? STATUS_UNSUCCESSFUL : io.status;
+			break;
+		}
+		total += chunk;
+	}
+
+	(void)NtClose(dst);
+	(void)NtClose(src);
+	if (NT_SUCCESS(status) && total == 0)
+		return STATUS_UNSUCCESSFUL;
+	return status;
+}
+
 static int io_exists(void *context, const char *path)
 {
 	(void)context;
@@ -184,6 +246,12 @@ static int io_write(void *context, const char *path, const char *data, uint32_t 
 {
 	(void)context;
 	return NT_SUCCESS(write_file(path, data, length));
+}
+
+static int io_copy(void *context, const char *source, const char *dest)
+{
+	(void)context;
+	return NT_SUCCESS(copy_file(source, dest));
 }
 
 static void io_log(void *context, const char *label, const char *value)
@@ -222,8 +290,17 @@ void setup_entry(void)
 	} else {
 		log_line("kernel", "unavailable");
 	}
-	setup_io io = { io_exists, io_read, io_write, io_log, io_log_value, NULL };
-	setup_paths paths = { STATE_PATH, MODULE_PATH, LAUNCH_PATH, BACKUP_PATH, PLUGIN_PATH };
+	setup_io io = { io_exists, io_read, io_write, io_copy, io_log, io_log_value, NULL };
+	setup_paths paths = {
+		STATE_PATH,
+		MODULE_PATH,
+		LAUNCH_PATH,
+		BACKUP_PATH,
+		PLUGIN_PATH,
+		XEUNSHACKLE_STAGED_PATH,
+		XEUNSHACKLE_TARGET_PATH,
+		XEUNSHACKLE_BACKUP_PATH,
+	};
 	(void)setup_run(&io, &paths);
 	finish();
 }

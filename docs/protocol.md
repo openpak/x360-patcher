@@ -25,7 +25,9 @@ is `44970000`. An initial title and subsequent changed title IDs are recorded.
 No account, profile, keys or credentials are read or logged.
 
 The module makes no network requests and changes no authentication, DNS, trust,
-firmware or exploit behavior. XeUnshackle's Back-button prompt remains upstream.
+firmware or exploit behavior. An optional auto-exit patch for pinned upstream
+XeUnshackle BETA v1.03 is provided separately via `tools/xeunshackle_patch.py`
+(see [deploy.md](deploy.md) and [change-set.md](change-set.md)).
 
 ## ABI and packaging references
 
