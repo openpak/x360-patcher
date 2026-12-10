@@ -39,7 +39,17 @@ UPSTREAM_SHA256 = "4260e707785fa2b90811fd2d1a4052ed6fb2dec752d554e58c87a282a4cfa
 UPSTREAM_SIZE = 3919872
 
 # Public Xbox 360 retail XEX2 master AES-128 key.
-XEX2_RETAIL_KEY = bytes.fromhex("REDACTED_XEX2_RETAIL_KEY")
+def resolve_xex2_retail_key(cli_key: str | None = None) -> bytes:
+    raw = (cli_key or os.environ.get("XEX2_RETAIL_KEY") or "").strip().removeprefix("0x")
+    if not raw:
+        raise PatchError("XEX2 retail key not set; pass --xex2-key <32-hex> or set XEX2_RETAIL_KEY")
+    try:
+        key = bytes.fromhex(raw)
+    except ValueError as exc:
+        raise PatchError(f"invalid --xex2-key hex: {exc}") from exc
+    if len(key) != 16:
+        raise PatchError(f"XEX2 retail key must be 16 bytes (32 hex chars), got {len(key)}")
+    return key
 
 XEX2_MAGIC = b"XEX2"
 OPT_FILE_FORMAT_INFO = 0x000003FF
@@ -733,7 +743,7 @@ def unpack_xex2_pe(xex_data: bytes) -> tuple[dict, bytes]:
     payload = xex_data[pe_data_off:]
 
     if enc_type == ENC_NORMAL:
-        session_key = _aes_ecb_decrypt(XEX2_RETAIL_KEY, info["aes_key_enc"])
+        session_key = _aes_ecb_decrypt(xex2_key, info["aes_key_enc"])
     elif enc_type == ENC_NONE:
         session_key = None
     else:
@@ -850,7 +860,7 @@ def repack_xex2_basic(orig_xex: bytes, info: dict, pe_img: bytes) -> bytes:
     header[sec_off + 0x164 : sec_off + 0x178] = header_digest
 
     # Encrypt payload with the exact same retail session key (AES-128-CBC, IV = 0).
-    session_key = _aes_ecb_decrypt(XEX2_RETAIL_KEY, info["aes_key_enc"])
+    session_key = _aes_ecb_decrypt(xex2_key, info["aes_key_enc"])
     enc_payload = _aes_cbc_crypt(session_key, pe_img, decrypt=False)
     return bytes(header) + enc_payload
 
@@ -1033,6 +1043,7 @@ def _cmd_build(args: argparse.Namespace) -> int:
         src.read_bytes(),
         delay_ms=args.delay_ms,
         skip_video=not args.keep_video,
+        retail_key=resolve_xex2_retail_key(args.xex2_key),
     )
     write_atomic(args.out, patched)
     digest = hashlib.sha256(patched).hexdigest()
@@ -1047,7 +1058,7 @@ def _cmd_verify(args: argparse.Namespace) -> int:
     path: Path = args.xex
     if path.is_symlink() or not path.is_file():
         raise PatchError(f"target is not a regular file: {path}")
-    report = inspect_xeunshackle_bytes(path.read_bytes())
+    report = inspect_xeunshackle_bytes(path.read_bytes(), retail_key=resolve_xex2_retail_key(args.xex2_key))
     if report["kind"] != "openpak-autoexit":
         raise PatchError(f"expected openpak-autoexit XEX2, got kind={report['kind']!r}")
     if args.expect_delay_ms is not None and report["delay_ms"] != args.expect_delay_ms:
@@ -1066,7 +1077,7 @@ def _cmd_inspect(args: argparse.Namespace) -> int:
     path: Path = args.xex
     if path.is_symlink() or not path.is_file():
         raise PatchError(f"target is not a regular file: {path}")
-    report = inspect_xeunshackle_bytes(path.read_bytes())
+    report = inspect_xeunshackle_bytes(path.read_bytes(), retail_key=resolve_xex2_retail_key(args.xex2_key))
     for key in ("kind", "bytes", "sha256", "encryption", "compression", "pages_verified", "delay_ms", "skip_video"):
         print(f"{key}: {report[key]}")
     return 0
@@ -1081,16 +1092,19 @@ def make_parser() -> argparse.ArgumentParser:
     build.add_argument("--out", required=True, type=Path, help="output patched XEX2 path")
     build.add_argument("--delay-ms", type=int, default=DEFAULT_DELAY_MS, help="auto-exit delay in ms (default: 2000)")
     build.add_argument("--keep-video", action="store_true", help="keep the chain-break intro video")
+    build.add_argument("--xex2-key", help="16-byte XEX2 retail key hex (or set XEX2_RETAIL_KEY)")
     build.set_defaults(func=_cmd_build)
 
     verify = sub.add_parser("verify", help="verify a patched auto-exit XeUnshackle XEX2")
     verify.add_argument("xex", type=Path)
     verify.add_argument("--expect-delay-ms", type=int)
     verify.add_argument("--expect-skip-video", action=argparse.BooleanOptionalAction, default=None)
+    verify.add_argument("--xex2-key", help="16-byte XEX2 retail key hex (or set XEX2_RETAIL_KEY)")
     verify.set_defaults(func=_cmd_verify)
 
     inspect = sub.add_parser("inspect", help="inspect and verify any stock or patched XeUnshackle v1.03 XEX2")
     inspect.add_argument("xex", type=Path)
+    inspect.add_argument("--xex2-key", help="16-byte XEX2 retail key hex (or set XEX2_RETAIL_KEY)")
     inspect.set_defaults(func=_cmd_inspect)
     return parser
 
